@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Harman Takip"/>
+<meta name="theme-color" content="#1a1208"/>
+<title>🌾 Harman Takip</title>
+<link rel="manifest" href="data:application/json,{%22name%22:%22Harman%20Takip%22,%22short_name%22:%22Harman%22,%22display%22:%22standalone%22,%22background_color%22:%22%231a1208%22,%22theme_color%22:%22%23D4A017%22}"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+:root{
+  --gold:#D4A017;--dgold:#A87C0A;--soil:#5C3D1E;--wheat:#F5DEB3;
+  --green:#2E7D32;--lgreen:#4CAF50;--sky:#1565C0;
+  --bg:#0F0A04;--card:#1E1408;--card2:#2A1F0E;--border:#3A2A14;
+  --text:#F5DEB3;--muted:#8C7050;--red:#C0392B;--lred:#E74C3C;
+}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh;overflow-x:hidden;}
+button{cursor:pointer;border:none;outline:none;font-family:inherit;}
+input,select,textarea{font-family:inherit;outline:none;}
+input:focus,select:focus,textarea:focus{border-color:var(--gold)!important;}
+
+/* HEADER */
+.app-header{
+  background:linear-gradient(135deg,#2A1408 0%,#1A0E04 50%,#0F0A04 100%);
+  border-bottom:2px solid var(--gold);
+  padding:0;position:sticky;top:0;z-index:100;
+}
+.header-top{display:flex;align-items:center;padding:12px 16px;gap:12px;}
+.header-logo{font-size:28px;line-height:1;}
+.header-title{flex:1;}
+.header-title h1{font-size:18px;font-weight:700;color:var(--gold);letter-spacing:.5px;}
+.header-title p{font-size:10px;color:var(--muted);margin-top:1px;}
+.sync-btn{background:var(--card2);border:1px solid var(--border);color:var(--gold);
+  padding:8px 12px;border-radius:8px;font-size:12px;display:flex;align-items:center;gap:4px;}
+.sync-btn:active{opacity:.7;}
+
+/* NAV */
+.nav-bar{display:flex;overflow-x:auto;scrollbar-width:none;padding:0 4px;}
+.nav-bar::-webkit-scrollbar{display:none;}
+.nav-btn{flex:1;min-width:70px;padding:10px 8px;background:transparent;color:var(--muted);
+  font-size:11px;font-weight:600;border-bottom:3px solid transparent;
+  transition:all .2s;white-space:nowrap;display:flex;flex-direction:column;align-items:center;gap:2px;}
+.nav-btn .nav-icon{font-size:16px;}
+.nav-btn.active{color:var(--gold);border-bottom-color:var(--gold);background:rgba(212,160,23,.08);}
+
+/* CONTENT */
+.content{padding:12px;max-width:600px;margin:0 auto;padding-bottom:20px;}
+
+/* CARDS */
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:10px;}
+.card-header{padding:14px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;}
+.card-body{padding:14px 16px;}
+
+/* STAT CARDS */
+.stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:14px;}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;text-align:center;}
+.stat-card.full{grid-column:1/-1;}
+.stat-icon{font-size:22px;margin-bottom:4px;}
+.stat-val{font-size:20px;font-weight:700;color:var(--gold);}
+.stat-val.green{color:var(--lgreen);}
+.stat-val.red{color:var(--lred);}
+.stat-label{font-size:10px;color:var(--muted);margin-top:2px;}
+
+/* BUTTONS */
+.btn{padding:10px 18px;border-radius:10px;font-size:13px;font-weight:600;transition:opacity .2s;display:inline-flex;align-items:center;gap:6px;}
+.btn:active{opacity:.7;}
+.btn-gold{background:var(--gold);color:#0F0A04;}
+.btn-green{background:var(--green);color:#fff;}
+.btn-red{background:var(--red);color:#fff;}
+.btn-soil{background:var(--soil);color:var(--wheat);}
+.btn-ghost{background:var(--card2);border:1px solid var(--border);color:var(--text);}
+.btn-sm{padding:6px 12px;font-size:12px;}
+.btn-xs{padding:5px 10px;font-size:11px;}
+.btn-full{width:100%;justify-content:center;}
+
+/* FORM */
+.form-group{margin-bottom:14px;}
+.form-label{display:block;font-size:11px;color:var(--muted);margin-bottom:6px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;}
+.form-input{width:100%;padding:11px 14px;background:var(--bg);border:1.5px solid var(--border);
+  border-radius:10px;color:var(--text);font-size:14px;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.form-actions{display:flex;gap:8px;margin-top:18px;}
+.form-actions .btn{flex:1;justify-content:center;}
+
+/* LIST ITEMS */
+.list-item{background:var(--card);border:1px solid var(--border);border-radius:12px;
+  padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;gap:12px;}
+.list-item:active{opacity:.85;}
+.li-icon{font-size:24px;flex-shrink:0;}
+.li-body{flex:1;min-width:0;}
+.li-title{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.li-sub{font-size:11px;color:var(--muted);margin-top:2px;}
+.li-right{text-align:right;flex-shrink:0;}
+.li-val{font-size:16px;font-weight:700;color:var(--gold);}
+.li-val.green{color:var(--lgreen);}
+.li-val.red{color:var(--lred);}
+.li-actions{display:flex;flex-direction:column;gap:4px;}
+
+/* BADGE */
+.badge{display:inline-block;padding:3px 8px;border-radius:20px;font-size:10px;font-weight:600;}
+.badge-green{background:rgba(76,175,80,.15);color:var(--lgreen);border:1px solid rgba(76,175,80,.3);}
+.badge-red{background:rgba(192,57,43,.15);color:var(--lred);border:1px solid rgba(192,57,43,.3);}
+.badge-gold{background:rgba(212,160,23,.15);color:var(--gold);border:1px solid rgba(212,160,23,.3);}
+.badge-blue{background:rgba(21,101,192,.15);color:#42A5F5;border:1px solid rgba(21,101,192,.3);}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:200;
+  display:flex;align-items:flex-end;justify-content:center;}
+.modal-overlay.center{align-items:center;padding:16px;}
+.modal-sheet{background:var(--card);border-radius:20px 20px 0 0;width:100%;max-width:560px;
+  max-height:90vh;overflow-y:auto;padding:20px 16px;padding-bottom:calc(20px + env(safe-area-inset-bottom));}
+.modal-sheet.center-modal{border-radius:16px;margin:16px;}
+.modal-handle{width:36px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 16px;}
+.modal-title{font-size:17px;font-weight:700;color:var(--gold);margin-bottom:18px;}
+
+/* SECTION HEADER */
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.section-title{font-size:16px;font-weight:700;color:var(--gold);}
+
+/* EXPAND */
+.expand-content{border-top:1px solid var(--border);padding:12px 14px;background:var(--bg);display:none;}
+.expand-content.open{display:block;}
+
+/* SEARCH */
+.search-bar{position:relative;margin-bottom:12px;}
+.search-bar input{width:100%;padding:10px 14px 10px 38px;background:var(--card);
+  border:1.5px solid var(--border);border-radius:10px;color:var(--text);font-size:14px;}
+.search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:16px;}
+
+/* TOAST */
+.toast{position:fixed;top:80px;left:50%;transform:translateX(-50%);z-index:999;
+  padding:10px 20px;border-radius:10px;font-size:13px;font-weight:600;
+  box-shadow:0 4px 20px rgba(0,0,0,.5);white-space:nowrap;transition:opacity .3s;}
+.toast.ok{background:var(--green);color:#fff;}
+.toast.err{background:var(--red);color:#fff;}
+.toast.info{background:var(--sky);color:#fff;}
+
+/* TABS inside panels */
+.sub-tabs{display:flex;gap:4px;background:var(--card2);padding:4px;border-radius:10px;margin-bottom:14px;}
+.sub-tab{flex:1;padding:7px;border-radius:7px;font-size:12px;font-weight:600;
+  background:transparent;color:var(--muted);text-align:center;}
+.sub-tab.active{background:var(--gold);color:var(--bg);}
+
+/* CHART */
+.chart-bar-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.chart-bar-label{font-size:11px;color:var(--muted);width:60px;text-align:right;flex-shrink:0;}
+.chart-bar-track{flex:1;height:14px;background:var(--border);border-radius:7px;overflow:hidden;}
+.chart-bar-fill{height:100%;border-radius:7px;transition:width .5s;}
+.chart-bar-val{font-size:11px;color:var(--gold);width:70px;flex-shrink:0;}
+
+/* DIVIDER */
+.divider{border:none;border-top:1px solid var(--border);margin:12px 0;}
+
+/* EMPTY */
+.empty{text-align:center;padding:40px 20px;color:var(--muted);}
+.empty-icon{font-size:40px;margin-bottom:8px;}
+.empty-text{font-size:14px;}
+
+/* SCROLLABLE CHIPS */
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px;margin-bottom:12px;}
+.chips::-webkit-scrollbar{display:none;}
+.chip{flex-shrink:0;padding:6px 14px;border-radius:20px;font-size:12px;font-weight:600;
+  background:var(--card2);border:1px solid var(--border);color:var(--muted);cursor:pointer;}
+.chip.active{background:var(--gold);color:var(--bg);border-color:var(--gold);}
+
+/* SAFE AREA */
+.safe-bottom{height:env(safe-area-inset-bottom,8px);}
+
+/* LOADING */
+.loading{display:flex;align-items:center;justify-content:center;min-height:60vh;
+  flex-direction:column;gap:12px;color:var(--gold);}
+.spinner{width:40px;height:40px;border:3px solid var(--border);border-top-color:var(--gold);
+  border-radius:50%;animation:spin .8s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* GELIR GIDER RENK */
+.amount-gelir{color:var(--lgreen);font-weight:700;}
+.amount-gider{color:var(--lred);font-weight:700;}
+.amount-net{color:var(--gold);font-weight:700;}
+
+@media(min-width:400px){.stats-grid{grid-template-columns:repeat(3,1fr);}}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <div class="loading" id="loading-screen">
+    <div class="spinner"></div>
+    <div style="font-size:14px;">Veriler yükleniyor...</div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// VERİ KATMANI
+// ═══════════════════════════════════════════════════════════════
+const DB = {
+  tarlalar: [],
+  balyalar: [],
+  musteriler: [],
+  gelirGider: [],
+
+  async load() {
+    try {
+      const keys = ['tarlalar','balyalar','musteriler','gelirGider'];
+      for (const k of keys) {
+        try {
+          const r = await window.storage.get('hrmn_'+k, true);
+          if (r && r.value) this[k] = JSON.parse(r.value);
+        } catch(e) { this[k] = []; }
+      }
+    } catch(e) {}
+  },
+
+  async save(key) {
+    try {
+      await window.storage.set('hrmn_'+key, JSON.stringify(this[key]), true);
+    } catch(e) {}
+  },
+
+  uid() { return Date.now().toString(36)+Math.random().toString(36).slice(2,6); },
+
+  fmt(n) {
+    const num = Number(n)||0;
+    return num.toLocaleString('tr-TR');
+  },
+
+  fmtDate(iso) {
+    if (!iso) return '-';
+    return new Date(iso).toLocaleDateString('tr-TR',{day:'2-digit',month:'2-digit',year:'numeric'});
+  },
+
+  // TARLALAR
+  async addTarla(data) {
+    const t = {...data, id:this.uid(), kayitlar:[], olusturmaTarihi:new Date().toISOString()};
+    this.tarlalar.push(t);
+    await this.save('tarlalar');
+    return t;
+  },
+  async updateTarla(id, data) {
+    const i = this.tarlalar.findIndex(t=>t.id===id);
+    if(i>=0) { this.tarlalar[i]={...this.tarlalar[i],...data}; await this.save('tarlalar'); }
+  },
+  async deleteTarla(id) {
+    this.tarlalar = this.tarlalar.filter(t=>t.id!==id);
+    await this.save('tarlalar');
+  },
+  async addTarlaKayit(tarlaId, kayit) {
+    const t = this.tarlalar.find(t=>t.id===tarlaId);
+    if(!t) return;
+    if(!t.kayitlar) t.kayitlar=[];
+    t.kayitlar.push({...kayit, id:this.uid(), tarih:new Date().toISOString()});
+    await this.save('tarlalar');
+  },
+  async deleteTarlaKayit(tarlaId, kayitId) {
+    const t = this.tarlalar.find(t=>t.id===tarlaId);
+    if(!t) return;
+    t.kayitlar = (t.kayitlar||[]).filter(k=>k.id!==kayitId);
+    await this.save('tarlalar');
+  },
+
+  // BALYALAR
+  async addBalya(data) {
+    const b = {...data, id:this.uid(), tarih:new Date().toISOString()};
+    this.balyalar.push(b);
+    await this.save('balyalar');
+    return b;
+  },
+  async updateBalya(id, data) {
+    const i = this.balyalar.findIndex(b=>b.id===id);
+    if(i>=0) { this.balyalar[i]={...this.balyalar[i],...data}; await this.save('balyalar'); }
+  },
+  async deleteBalya(id) {
+    this.balyalar = this.balyalar.filter(b=>b.id!==id);
+    await this.save('balyalar');
+  },
+
+  // MÜŞTERİLER
+  async addMusteri(data) {
+    const m = {...data, id:this.uid(), olusturmaTarihi:new Date().toISOString()};
+    this.musteriler.push(m);
+    await this.save('musteriler');
+    return m;
+  },
+  async updateMusteri(id, data) {
+    const i = this.musteriler.findIndex(m=>m.id===id);
+    if(i>=0) { this.musteriler[i]={...this.musteriler[i],...data}; await this.save('musteriler'); }
+  },
+  async deleteMusteri(id) {
+    this.musteriler = this.musteriler.filter(m=>m.id!==id);
+    await this.save('musteriler');
+  },
+
+  // GELİR/GİDER
+  async addGelirGider(data) {
+    const g = {...data, id:this.uid(), tarih:data.tarih||new Date().toISOString()};
+    this.gelirGider.push(g);
+    await this.save('gelirGider');
+    return g;
+  },
+  async updateGelirGider(id, data) {
+    const i = this.gelirGider.findIndex(g=>g.id===id);
+    if(i>=0) { this.gelirGider[i]={...this.gelirGider[i],...data}; await this.save('gelirGider'); }
+  },
+  async deleteGelirGider(id) {
+    this.gelirGider = this.gelirGider.filter(g=>g.id!==id);
+    await this.save('gelirGider');
+  },
+
+  // İSTATİSTİKLER
+  stats() {
+    const toplamHasat = this.tarlalar.reduce((s,t)=>
+      s+(t.kayitlar||[]).reduce((a,k)=>a+Number(k.miktar||0),0),0);
+    const toplamBalyaAdet = this.balyalar.reduce((s,b)=>s+Number(b.adet||0),0);
+    const toplamBalyaCiro = this.balyalar.reduce((s,b)=>s+Number(b.adet||0)*Number(b.birimFiyat||0),0);
+    const toplamGelir = this.gelirGider.filter(g=>g.tip==='gelir').reduce((s,g)=>s+Number(g.tutar||0),0);
+    const toplamGider = this.gelirGider.filter(g=>g.tip==='gider').reduce((s,g)=>s+Number(g.tutar||0),0);
+    const netKar = toplamGelir + toplamBalyaCiro - toplamGider;
+    return {toplamHasat,toplamBalyaAdet,toplamBalyaCiro,toplamGelir,toplamGider,netKar};
+  }
+};
+
+// ═══════════════════════════════════════════════════════════════
+// UI STATE
+// ═══════════════════════════════════════════════════════════════
+const STATE = {
+  tab: 'dashboard',
+  modal: null,
+  toast: null,
+  toastTimer: null,
+  searchQ: '',
+  filtre: 'hepsi',
+  expandedId: null,
+  editingId: null,
+  subTab: 'liste'
+};
+
+// ═══════════════════════════════════════════════════════════════
+// RENDER
+// ═══════════════════════════════════════════════════════════════
+function render() {
+  const app = document.getElementById('app');
+  app.innerHTML = `
+    ${renderHeader()}
+    ${renderContent()}
+    ${renderModal()}
+    ${renderToast()}
+  `;
+  attachEvents();
+}
+
+function renderHeader() {
+  const tabs = [
+    {id:'dashboard',icon:'📊',label:'Özet'},
+    {id:'tarlalar',icon:'🌱',label:'Tarlalar'},
+    {id:'balyalar',icon:'🟫',label:'Balyalar'},
+    {id:'finans',icon:'💰',label:'Finans'},
+    {id:'musteriler',icon:'👤',label:'Müşteriler'},
+  ];
+  return `
+  <div class="app-header">
+    <div class="header-top">
+      <div class="header-logo">🌾</div>
+      <div class="header-title">
+        <h1>HARMAN TAKİP</h1>
+        <p>Tarla · Balya · Finans Yönetimi</p>
+      </div>
+      <button class="sync-btn" onclick="syncData()">🔄 Yenile</button>
+    </div>
+    <div class="nav-bar">
+      ${tabs.map(t=>`
+        <button class="nav-btn ${STATE.tab===t.id?'active':''}" onclick="setTab('${t.id}')">
+          <span class="nav-icon">${t.icon}</span>${t.label}
+        </button>`).join('')}
+    </div>
+  </div>`;
+}
+
+function renderContent() {
+  let body = '';
+  if (STATE.tab==='dashboard') body = renderDashboard();
+  else if (STATE.tab==='tarlalar') body = renderTarlalar();
+  else if (STATE.tab==='balyalar') body = renderBalyalar();
+  else if (STATE.tab==='finans') body = renderFinans();
+  else if (STATE.tab==='musteriler') body = renderMusteriler();
+  return `<div class="content">${body}</div>`;
+}
+
+// ─── DASHBOARD ───────────────────────────────────────────────
+function renderDashboard() {
+  const s = DB.stats();
+  const son5Balya = [...DB.balyalar].sort((a,b)=>new Date(b.tarih)-new Date(a.tarih)).slice(0,5);
+  const son5GG = [...DB.gelirGider].sort((a,b)=>new Date(b.tarih)-new Date(a.tarih)).slice(0,5);
+
+  // Aylık hasat chart
+  const aylar = {};
+  DB.tarlalar.forEach(t=>(t.kayitlar||[]).forEach(k=>{
+    const ay = new Date(k.tarih).toLocaleDateString('tr-TR',{month:'short',year:'2-digit'});
+    aylar[ay] = (aylar[ay]||0) + Number(k.miktar||0);
+  }));
+  const maxHasat = Math.max(...Object.values(aylar),1);
+
+  return `
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon">🌱</div>
+      <div class="stat-val">${DB.tarlalar.length}</div>
+      <div class="stat-label">Tarla</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">🌾</div>
+      <div class="stat-val">${DB.fmt(s.toplamHasat)}<span style="font-size:10px;color:var(--muted)"> kg</span></div>
+      <div class="stat-label">Toplam Hasat</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">🟫</div>
+      <div class="stat-val">${DB.fmt(s.toplamBalyaAdet)}</div>
+      <div class="stat-label">Balya Adedi</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">📈</div>
+      <div class="stat-val green">${DB.fmt(s.toplamGelir+s.toplamBalyaCiro)}<span style="font-size:10px"> ₺</span></div>
+      <div class="stat-label">Toplam Gelir</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">📉</div>
+      <div class="stat-val red">${DB.fmt(s.toplamGider)}<span style="font-size:10px"> ₺</span></div>
+      <div class="stat-label">Toplam Gider</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">${s.netKar>=0?'💚':'❤️'}</div>
+      <div class="stat-val ${s.netKar>=0?'green':'red'}">${DB.fmt(Math.abs(s.netKar))}<span style="font-size:10px"> ₺</span></div>
+      <div class="stat-label">Net ${s.netKar>=0?'Kâr':'Zarar'}</div>
+    </div>
+  </div>
+
+  ${Object.keys(aylar).length>0?`
+  <div class="card" style="margin-bottom:14px;">
+    <div class="card-header"><span style="font-size:16px">📊</span><strong>Aylık Hasat (kg)</strong></div>
+    <div class="card-body">
+      ${Object.entries(aylar).slice(-6).map(([ay,val])=>`
+        <div class="chart-bar-row">
+          <div class="chart-bar-label">${ay}</div>
+          <div class="chart-bar-track">
+            <div class="chart-bar-fill" style="width:${(val/maxHasat)*100}%;background:var(--gold);"></div>
+          </div>
+          <div class="chart-bar-val">${DB.fmt(val)}</div>
+        </div>`).join('')}
+    </div>
+  </div>`:''}
+
+  <div class="section-header" style="margin-top:4px;">
+    <div class="section-title">Son Balya İşlemleri</div>
+  </div>
+  ${son5Balya.length===0?`<div class="empty"><div class="empty-icon">🟫</div><div class="empty-text">Balya kaydı yok</div></div>`:
+    son5Balya.map(b=>{
+      const m = DB.musteriler.find(x=>x.id===b.musteriId);
+      return `<div class="list-item">
+        <div class="li-icon">🟫</div>
+        <div class="li-body">
+          <div class="li-title">${b.urun||'Balya'} <span class="badge badge-gold">${b.tip||''}</span></div>
+          <div class="li-sub">${m?'👤 '+m.ad:'—'} · ${b.tarla||'—'} · ${DB.fmtDate(b.tarih)}</div>
+        </div>
+        <div class="li-right">
+          <div class="li-val">${DB.fmt(b.adet)} adet</div>
+          <div style="font-size:11px;color:var(--lgreen);">${DB.fmt(Number(b.adet||0)*Number(b.birimFiyat||0))} ₺</div>
+        </div>
+      </div>`;
+    }).join('')}
+
+  <div class="section-header" style="margin-top:14px;">
+    <div class="section-title">Son Finansal İşlemler</div>
+  </div>
+  ${son5GG.length===0?`<div class="empty"><div class="empty-icon">💰</div><div class="empty-text">Finansal kayıt yok</div></div>`:
+    son5GG.map(g=>`
+      <div class="list-item">
+        <div class="li-icon">${g.tip==='gelir'?'📈':'📉'}</div>
+        <div class="li-body">
+          <div class="li-title">${g.aciklama}</div>
+          <div class="li-sub">${g.kategori||''} · ${DB.fmtDate(g.tarih)}</div>
+        </div>
+        <div class="li-right">
+          <div class="li-val ${g.tip==='gelir'?'green':'red'}">${g.tip==='gelir'?'+':'-'}${DB.fmt(g.tutar)} ₺</div>
+        </div>
+      </div>`).join('')}
+  `;
+}
+
+// ─── TARLALAR ────────────────────────────────────────────────
+function renderTarlalar() {
+  return `
+  <div class="section-header">
+    <div class="section-title">🌱 Tarlalar (${DB.tarlalar.length})</div>
+    <button class="btn btn-gold btn-sm" onclick="openModal('tarla-ekle')">+ Ekle</button>
+  </div>
+  ${DB.tarlalar.length===0?`<div class="empty"><div class="empty-icon">🌱</div><div class="empty-text">Henüz tarla kaydı yok.<br>Eklemek için + Ekle butonuna tıklayın.</div></div>`:
+    DB.tarlalar.map(t=>{
+      const hasatKg = (t.kayitlar||[]).filter(k=>k.tip==='hasat'||k.tip==='saman').reduce((s,k)=>s+Number(k.miktar||0),0);
+      const open = STATE.expandedId===t.id;
+      return `
+      <div class="card">
+        <div class="card-header" onclick="toggleExpand('${t.id}')" style="cursor:pointer;">
+          <div style="font-size:22px;">🌱</div>
+          <div style="flex:1;">
+            <div style="font-weight:700;font-size:15px;">${t.ad}</div>
+            <div style="font-size:11px;color:var(--muted);">${t.konum||'—'} · ${t.alan||0} da · ${t.urun||'—'}</div>
+          </div>
+          <div style="text-align:right;margin-right:8px;">
+            <div style="color:var(--gold);font-weight:700;">${DB.fmt(hasatKg)} kg</div>
+            <div style="font-size:10px;color:var(--muted);">hasat</div>
+          </div>
+          <div style="color:var(--gold);">${open?'▲':'▼'}</div>
+        </div>
+        <div class="expand-content ${open?'open':''}">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+            ${[['Alan',t.alan+' da'],['Ürün',t.urun||'—'],['Ekiliş',t.ekilisTarihi||'—'],['Sulama',t.sulama||'—'],['Toprak',t.toprak||'—'],['İlaçlama',t.ilaclama||'—']].map(([l,v])=>`
+              <div style="background:var(--card);border-radius:8px;padding:8px 10px;">
+                <div style="font-size:10px;color:var(--muted);">${l}</div>
+                <div style="font-size:13px;font-weight:600;">${v}</div>
+              </div>`).join('')}
+          </div>
+          ${t.notlar?`<div style="background:var(--card);border-radius:8px;padding:8px 10px;margin-bottom:12px;font-size:12px;color:var(--muted);">📝 ${t.notlar}</div>`:''}
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;">
+            <button class="btn btn-sm" style="background:var(--green);color:#fff;" onclick="openModal('tarla-kayit','${t.id}')">+ Kayıt Ekle</button>
+            <button class="btn btn-gold btn-sm" onclick="openModal('tarla-duzenle','${t.id}')">✏️ Düzenle</button>
+            <button class="btn btn-sm" style="background:var(--red);color:#fff;" onclick="silTarla('${t.id}')">🗑️ Sil</button>
+          </div>
+          <div style="font-size:12px;font-weight:700;color:var(--gold);margin-bottom:8px;">İşlem Kayıtları (${(t.kayitlar||[]).length})</div>
+          ${!(t.kayitlar&&t.kayitlar.length)?`<div style="color:var(--muted);font-size:12px;padding:8px 0;">Kayıt yok</div>`:
+            [...(t.kayitlar||[])].reverse().map(k=>`
+              <div style="background:var(--card);border-radius:8px;padding:10px 12px;margin-bottom:6px;display:flex;align-items:center;gap:8px;">
+                <div style="font-size:18px;">${k.tip==='hasat'?'🌾':k.tip==='saman'?'🥬':k.tip==='ilaclama'?'💊':k.tip==='gubre'?'🌿':'⚙️'}</div>
+                <div style="flex:1;">
+                  <div style="font-size:13px;font-weight:600;">${k.aciklama}</div>
+                  <div style="font-size:11px;color:var(--muted);">${k.tip} · ${DB.fmt(k.miktar)} ${k.birim||'kg'} · ${DB.fmtDate(k.tarih)}</div>
+                  ${k.notlar?`<div style="font-size:11px;color:var(--muted);">${k.notlar}</div>`:''}
+                </div>
+                <button class="btn btn-xs" style="background:var(--red);color:#fff;" onclick="silTarlaKayit('${t.id}','${k.id}')">✕</button>
+              </div>`).join('')}
+        </div>
+      </div>`;
+    }).join('')}`;
+}
+
+// ─── BALYALAR ────────────────────────────────────────────────
+function renderBalyalar() {
+  const q = STATE.searchQ.toLowerCase();
+  const filtre = STATE.filtre;
+  let liste = DB.balyalar.filter(b=>{
+    const m = DB.musteriler.find(x=>x.id===b.musteriId);
+    const match = !q || (b.urun||'').toLowerCase().includes(q)
+      || (b.tarla||'').toLowerCase().includes(q)
+      || (m&&m.ad.toLowerCase().includes(q))
+      || (b.tip||'').toLowerCase().includes(q);
+    const tipMatch = filtre==='hepsi' || b.tip===filtre;
+    return match && tipMatch;
+  }).sort((a,b)=>new Date(b.tarih)-new Date(a.tarih));
+
+  const tipler = ['hepsi','Büyük Balya','Küçük Balya','Rulo Balya','Saman Balya'];
+  const toplamAdet = liste.reduce((s,b)=>s+Number(b.adet||0),0);
+  const toplamTutar = liste.reduce((s,b)=>s+Number(b.adet||0)*Number(b.birimFiyat||0),0);
+
+  return `
+  <div class="section-header">
+    <div class="section-title">🟫 Balyalar</div>
+    <button class="btn btn-gold btn-sm" onclick="openModal('balya-ekle')">+ Ekle</button>
+  </div>
+  <div class="search-bar">
+    <span class="search-icon">🔍</span>
+    <input type="text" placeholder="Ürün, tarla, müşteri ara..." value="${STATE.searchQ}"
+      oninput="STATE.searchQ=this.value;renderOnly()">
+  </div>
+  <div class="chips">
+    ${tipler.map(t=>`<div class="chip ${STATE.filtre===t?'active':''}" onclick="STATE.filtre='${t}';renderOnly()">${t==='hepsi'?'Tümü':t}</div>`).join('')}
+  </div>
+  ${liste.length>0?`
+  <div style="display:flex;justify-content:space-between;margin-bottom:10px;font-size:12px;color:var(--muted);">
+    <span>${liste.length} kayıt · ${DB.fmt(toplamAdet)} adet</span>
+    <span style="color:var(--lgreen);">${DB.fmt(toplamTutar)} ₺</span>
+  </div>`:''}
+  ${liste.length===0?`<div class="empty"><div class="empty-icon">🟫</div><div class="empty-text">Balya kaydı bulunamadı</div></div>`:
+    liste.map(b=>{
+      const m = DB.musteriler.find(x=>x.id===b.musteriId);
+      const tutar = Number(b.adet||0)*Number(b.birimFiyat||0);
+      return `
+      <div class="list-item">
+        <div class="li-icon">🟫</div>
+        <div class="li-body">
+          <div class="li-title">${b.urun||'Balya'} <span class="badge badge-gold">${b.tip||''}</span></div>
+          <div class="li-sub">${b.tarla||'—'} · ${m?'👤 '+m.ad:'Müşterisiz'}</div>
+          <div class="li-sub">${DB.fmtDate(b.tarih)}${b.notlar?' · '+b.notlar:''}</div>
+        </div>
+        <div class="li-right" style="margin-right:8px;">
+          <div class="li-val">${DB.fmt(b.adet)}</div>
+          <div style="font-size:10px;color:var(--muted);">adet</div>
+          <div style="font-size:12px;color:var(--lgreen);">${DB.fmt(tutar)} ₺</div>
+          ${b.birimFiyat?`<div style="font-size:10px;color:var(--muted);">${DB.fmt(b.birimFiyat)} ₺/ad</div>`:''}
+        </div>
+        <div class="li-actions">
+          <button class="btn btn-xs btn-gold" onclick="openModal('balya-duzenle','${b.id}')">✏️</button>
+          <button class="btn btn-xs" style="background:var(--red);color:#fff;" onclick="silBalya('${b.id}')">🗑️</button>
+        </div>
+      </div>`;
+    }).join('')}`;
+}
+
+// ─── FİNANS ──────────────────────────────────────────────────
+function renderFinans() {
+  const s = DB.stats();
+  const subTab = STATE.subTab || 'liste';
+
+  // Kategori grupla
+  const katGelir = {};
+  const katGider = {};
+  DB.gelirGider.forEach(g=>{
+    const kat = g.kategori||'Diğer';
+    if(g.tip==='gelir') katGelir[kat]=(katGelir[kat]||0)+Number(g.tutar||0);
+    else katGider[kat]=(katGider[kat]||0)+Number(g.tutar||0);
+  });
+  // Balya cirosu da gelire ekle
+  katGelir['Balya Satışı'] = (katGelir['Balya Satışı']||0) + s.toplamBalyaCiro;
+
+  const maxGelir = Math.max(...Object.values(katGelir),1);
+  const maxGider = Math.max(...Object.values(katGider),1);
+
+  const liste = [...DB.gelirGider].sort((a,b)=>new Date(b.tarih)-new Date(a.tarih));
+
+  return `
+  <div class="section-header">
+    <div class="section-title">💰 Finans</div>
+    <button class="btn btn-gold btn-sm" onclick="openModal('gg-ekle')">+ Ekle</button>
+  </div>
+
+  <div class="stats-grid" style="grid-template-columns:1fr 1fr 1fr;margin-bottom:14px;">
+    <div class="stat-card">
+      <div class="stat-icon">📈</div>
+      <div class="stat-val green" style="font-size:16px;">${DB.fmt(s.toplamGelir+s.toplamBalyaCiro)}</div>
+      <div class="stat-label">Toplam Gelir ₺</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">📉</div>
+      <div class="stat-val red" style="font-size:16px;">${DB.fmt(s.toplamGider)}</div>
+      <div class="stat-label">Toplam Gider ₺</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">${s.netKar>=0?'💚':'❤️'}</div>
+      <div class="stat-val ${s.netKar>=0?'green':'red'}" style="font-size:16px;">${DB.fmt(Math.abs(s.netKar))}</div>
+      <div class="stat-label">Net ${s.netKar>=0?'Kâr':'Zarar'} ₺</div>
+    </div>
+  </div>
+
+  <div class="sub-tabs">
+    <button class="sub-tab ${subTab==='liste'?'active':''}" onclick="STATE.subTab='liste';renderOnly()">📋 Kayıtlar</button>
+    <button class="sub-tab ${subTab==='gelir'?'active':''}" onclick="STATE.subTab='gelir';renderOnly()">📈 Gelir Analiz</button>
+    <button class="sub-tab ${subTab==='gider'?'active':''}" onclick="STATE.subTab='gider';renderOnly()">📉 Gider Analiz</button>
+  </div>
+
+  ${subTab==='liste'?`
+    ${liste.length===0?`<div class="empty"><div class="empty-icon">💰</div><div class="empty-text">Finansal kayıt yok.<br>+ Ekle butonuyla başlayın.</div></div>`:
+      liste.map(g=>`
+        <div class="list-item">
+          <div class="li-icon">${g.tip==='gelir'?'📈':'📉'}</div>
+          <div class="li-body">
+            <div class="li-title">${g.aciklama}</div>
+            <div class="li-sub">${g.kategori||'—'} · ${DB.fmtDate(g.tarih)}</div>
+            ${g.notlar?`<div class="li-sub">${g.notlar}</div>`:''}
+          </div>
+          <div class="li-right" style="margin-right:8px;">
+            <div class="li-val ${g.tip==='gelir'?'green':'red'}">${g.tip==='gelir'?'+':'-'}${DB.fmt(g.tutar)} ₺</div>
+            <span class="badge ${g.tip==='gelir'?'badge-green':'badge-red'}">${g.tip}</span>
+          </div>
+          <div class="li-actions">
+            <button class="btn btn-xs btn-gold" onclick="openModal('gg-duzenle','${g.id}')">✏️</button>
+            <button class="btn btn-xs" style="background:var(--red);color:#fff;" onclick="silGG('${g.id}')">🗑️</button>
+          </div>
+        </div>`).join('')}
+  `:''}
+
+  ${subTab==='gelir'?`
+    <div class="card">
+      <div class="card-header"><span>📈</span><strong>Gelir Kaynakları</strong></div>
+      <div class="card-body">
+        ${Object.keys(katGelir).length===0?`<div style="color:var(--muted);font-size:13px;">Gelir kaydı yok</div>`:
+          Object.entries(katGelir).sort((a,b)=>b[1]-a[1]).map(([kat,val])=>`
+            <div class="chart-bar-row">
+              <div class="chart-bar-label">${kat}</div>
+              <div class="chart-bar-track">
+                <div class="chart-bar-fill" style="width:${(val/maxGelir)*100}%;background:var(--lgreen);"></div>
+              </div>
+              <div class="chart-bar-val" style="color:var(--lgreen);">${DB.fmt(val)} ₺</div>
+            </div>`).join('')}
+      </div>
+    </div>
+  `:''}
+
+  ${subTab==='gider'?`
+    <div class="card">
+      <div class="card-header"><span>📉</span><strong>Gider Kalemleri</strong></div>
+      <div class="card-body">
+        ${Object.keys(katGider).length===0?`<div style="color:var(--muted);font-size:13px;">Gider kaydı yok</div>`:
+          Object.entries(katGider).sort((a,b)=>b[1]-a[1]).map(([kat,val])=>`
+            <div class="chart-bar-row">
+              <div class="chart-bar-label">${kat}</div>
+              <div class="chart-bar-track">
+                <div class="chart-bar-fill" style="width:${(val/maxGider)*100}%;background:var(--lred);"></div>
+              </div>
+              <div class="chart-bar-val" style="color:var(--lred);">${DB.fmt(val)} ₺</div>
+            </div>`).join('')}
+      </div>
+    </div>
+  `:''}
+  `;
+}
+
+// ─── MÜŞTERİLER ──────────────────────────────────────────────
+function renderMusteriler() {
+  const q = STATE.searchQ.toLowerCase();
+  const liste = DB.musteriler.filter(m=>
+    !q || m.ad.toLowerCase().includes(q) || (m.telefon||'').includes(q) || (m.konum||'').toLowerCase().includes(q)
+  );
+  return `
+  <div class="section-header">
+    <div class="section-title">👤 Müşteriler (${DB.musteriler.length})</div>
+    <button class="btn btn-gold btn-sm" onclick="openModal('musteri-ekle')">+ Ekle</button>
+  </div>
+  <div class="search-bar">
+    <span class="search-icon">🔍</span>
+    <input type="text" placeholder="Ad, telefon, konum ara..." value="${STATE.searchQ}"
+      oninput="STATE.searchQ=this.value;renderOnly()">
+  </div>
+  ${liste.length===0?`<div class="empty"><div class="empty-icon">👤</div><div class="empty-text">Müşteri bulunamadı</div></div>`:
+    liste.map(m=>{
+      const mb = DB.balyalar.filter(b=>b.musteriId===m.id);
+      const toplamAdet = mb.reduce((s,b)=>s+Number(b.adet||0),0);
+      const toplamTutar = mb.reduce((s,b)=>s+Number(b.adet||0)*Number(b.birimFiyat||0),0);
+      return `
+      <div class="list-item">
+        <div class="li-icon">👤</div>
+        <div class="li-body">
+          <div class="li-title">${m.ad}</div>
+          <div class="li-sub">${m.telefon?'📞 '+m.telefon:''} ${m.konum?'· 📍 '+m.konum:''}</div>
+          <div class="li-sub">🟫 ${DB.fmt(toplamAdet)} adet · <span style="color:var(--lgreen);">${DB.fmt(toplamTutar)} ₺</span></div>
+        </div>
+        <div class="li-actions">
+          <button class="btn btn-xs" style="background:var(--soil);color:var(--wheat);" onclick="musteriPDF('${m.id}')">📄 PDF</button>
+          <button class="btn btn-xs btn-gold" onclick="openModal('musteri-duzenle','${m.id}')">✏️</button>
+          <button class="btn btn-xs" style="background:var(--red);color:#fff;" onclick="silMusteri('${m.id}')">🗑️</button>
+        </div>
+      </div>`;
+    }).join('')}`;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// MODALLER
+// ═══════════════════════════════════════════════════════════════
+function renderModal() {
+  if (!STATE.modal) return '';
+  const {tip, id} = STATE.modal;
+
+  let inner = '';
+  if (tip==='tarla-ekle' || tip==='tarla-duzenle') {
+    const t = tip==='tarla-duzenle' ? DB.tarlalar.find(x=>x.id===id) : {};
+    inner = `
+      <div class="modal-title">${tip==='tarla-ekle'?'🌱 Yeni Tarla':'✏️ Tarla Düzenle'}</div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Tarla Adı *</label><input class="form-input" id="f-ad" value="${t.ad||''}" placeholder="Büyük Tarla"></div>
+        <div class="form-group"><label class="form-label">Konum/Köy</label><input class="form-input" id="f-konum" value="${t.konum||''}" placeholder="Konya Merkez"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Alan (da)</label><input class="form-input" id="f-alan" type="number" value="${t.alan||''}" placeholder="0"></div>
+        <div class="form-group"><label class="form-label">Ürün</label><input class="form-input" id="f-urun" value="${t.urun||''}" placeholder="Buğday, Arpa..."></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Ekiliş Tarihi</label><input class="form-input" id="f-ekilis" type="date" value="${t.ekilisTarihi||''}"></div>
+        <div class="form-group"><label class="form-label">Sulama</label><input class="form-input" id="f-sulama" value="${t.sulama||''}" placeholder="Yağmur, Damla..."></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Toprak Tipi</label><input class="form-input" id="f-toprak" value="${t.toprak||''}" placeholder="Killi, Kireçli..."></div>
+        <div class="form-group"><label class="form-label">İlaçlama</label><input class="form-input" id="f-ilaclama" value="${t.ilaclama||''}" placeholder="Yapıldı, Yapılmadı..."></div>
+      </div>
+      <div class="form-group"><label class="form-label">Notlar</label><input class="form-input" id="f-notlar" value="${t.notlar||''}" placeholder="Ekstra bilgi..."></div>
+      <div class="form-actions">
+        <button class="btn btn-gold" onclick="saveTarla('${id||''}')">💾 Kaydet</button>
+        <button class="btn btn-ghost" onclick="closeModal()">İptal</button>
+      </div>`;
+  }
+  else if (tip==='tarla-kayit') {
+    const t = DB.tarlalar.find(x=>x.id===id);
+    inner = `
+      <div class="modal-title">📝 ${t?t.ad+' — ':''}Kayıt Ekle</div>
+      <div class="form-group"><label class="form-label">İşlem Tipi *</label>
+        <select class="form-input" id="f-tip">
+          <option value="hasat">🌾 Hasat</option>
+          <option value="saman">🥬 Saman</option>
+          <option value="ilaclama">💊 İlaçlama</option>
+          <option value="gubre">🌿 Gübre</option>
+          <option value="sulama">💧 Sulama</option>
+          <option value="diger">⚙️ Diğer</option>
+        </select>
+      </div>
+      <div class="form-group"><label class="form-label">Açıklama *</label><input class="form-input" id="f-aciklama" placeholder="Kısa açıklama"></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Miktar</label><input class="form-input" id="f-miktar" type="number" placeholder="0"></div>
+        <div class="form-group"><label class="form-label">Birim</label>
+          <select class="form-input" id="f-birim">
+            <option>kg</option><option>ton</option><option>çuval</option><option>balya</option><option>litre</option><option>adet</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group"><label class="form-label">Notlar</label><input class="form-input" id="f-notlar" placeholder="Ekstra bilgi"></div>
+      <div class="form-actions">
+        <button class="btn btn-green" onclick="saveTarlaKayit('${id}')">➕ Ekle</button>
+        <button class="btn btn-ghost" onclick="closeModal()">İptal</button>
+      </div>`;
+  }
+  else if (tip==='balya-ekle' || tip==='balya-duzenle') {
+    const b = tip==='balya-duzenle' ? DB.balyalar.find(x=>x.id===id) : {};
+    const mOpts = DB.musteriler.map(m=>`<option value="${m.id}" ${b&&b.musteriId===m.id?'selected':''}>${m.ad}</option>`).join('');
+    const tOpts = DB.tarlalar.map(t=>`<option value="${t.ad}" ${b&&b.tarla===t.ad?'selected':''}>${t.ad}</option>`).join('');
+    inner = `
+      <div class="modal-title">${tip==='balya-ekle'?'🟫 Yeni Balya Kaydı':'✏️ Balya Düzenle'}</div>
+      <div class="form-group"><label class="form-label">Müşteri</label>
+        <select class="form-input" id="f-musteri"><option value="">— Müşteri Seç —</option>${mOpts}</select>
+      </div>
+      <div class="form-group"><label class="form-label">Tarla</label>
+        <select class="form-input" id="f-tarla"><option value="">— Tarla Seç —</option>${tOpts}<option value="Diğer">Diğer</option></select>
+      </div>
+      <div class="form-group"><label class="form-label">Balya Tipi</label>
+        <select class="form-input" id="f-tip">
+          ${['Büyük Balya','Küçük Balya','Rulo Balya','Saman Balya','Buğday Balya','Arpa Balya'].map(t=>`<option ${b&&b.tip===t?'selected':''}>${t}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-group"><label class="form-label">Ürün</label><input class="form-input" id="f-urun" value="${b&&b.urun||''}" placeholder="Buğday, arpa, saman..."></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Adet *</label><input class="form-input" id="f-adet" type="number" value="${b&&b.adet||''}" placeholder="0" oninput="updateBalyaToplam()"></div>
+        <div class="form-group"><label class="form-label">Birim Fiyat (₺)</label><input class="form-input" id="f-fiyat" type="number" value="${b&&b.birimFiyat||''}" placeholder="0" oninput="updateBalyaToplam()"></div>
+      </div>
+      <div id="balya-toplam" style="background:var(--bg);border-radius:10px;padding:10px 14px;margin-bottom:12px;display:none;">
+        <span style="color:var(--muted);font-size:12px;">Toplam: </span>
+        <span id="balya-toplam-val" style="color:var(--gold);font-weight:700;font-size:16px;"></span>
+      </div>
+      <div class="form-group"><label class="form-label">Tarih</label><input class="form-input" id="f-tarih" type="date" value="${b&&b.tarih?b.tarih.substring(0,10):new Date().toISOString().substring(0,10)}"></div>
+      <div class="form-group"><label class="form-label">Notlar</label><input class="form-input" id="f-notlar" value="${b&&b.notlar||''}" placeholder="Ekstra bilgi"></div>
+      <div class="form-actions">
+        <button class="btn btn-gold" onclick="saveBalya('${id||''}')">💾 Kaydet</button>
+        <button class="btn btn-ghost" onclick="closeModal()">İptal</button>
+      </div>`;
+  }
+  else if (tip==='gg-ekle' || tip==='gg-duzenle') {
+    const g = tip==='gg-duzenle' ? DB.gelirGider.find(x=>x.id===id) : {};
+    const gelirKats = ['Balya Satışı','Hizmet Bedeli','Tarla Kirası','Saman Satışı','Tohum Satışı','Diğer Gelir'];
+    const giderKats = ['Yakıt','Tohum','Gübre','İlaç','İşçilik','Makine Bakım','Sulama','Nakliye','Kira','Diğer Gider'];
+    inner = `
+      <div class="modal-title">${tip==='gg-ekle'?'💰 Yeni Finansal Kayıt':'✏️ Kayıt Düzenle'}</div>
+      <div class="form-group"><label class="form-label">Tip *</label>
+        <div style="display:flex;gap:8px;">
+          <button id="btn-gelir" class="btn ${!g||g.tip!=='gider'?'btn-green':'btn-ghost'}" style="flex:1;justify-content:center;" onclick="selectGGTip('gelir')">📈 Gelir</button>
+          <button id="btn-gider" class="btn ${g&&g.tip==='gider'?'btn-red':'btn-ghost'}" style="flex:1;justify-content:center;" onclick="selectGGTip('gider')">📉 Gider</button>
+        </div>
+        <input type="hidden" id="f-tip" value="${g&&g.tip||'gelir'}">
+      </div>
+      <div class="form-group"><label class="form-label">Kategori</label>
+        <select class="form-input" id="f-kategori">
+          <optgroup label="Gelir">${gelirKats.map(k=>`<option value="${k}" ${g&&g.kategori===k?'selected':''}>${k}</option>`).join('')}</optgroup>
+          <optgroup label="Gider">${giderKats.map(k=>`<option value="${k}" ${g&&g.kategori===k?'selected':''}>${k}</option>`).join('')}</optgroup>
+        </select>
+      </div>
+      <div class="form-group"><label class="form-label">Açıklama *</label><input class="form-input" id="f-aciklama" value="${g&&g.aciklama||''}" placeholder="Kısa açıklama"></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Tutar (₺) *</label><input class="form-input" id="f-tutar" type="number" value="${g&&g.tutar||''}" placeholder="0"></div>
+        <div class="form-group"><label class="form-label">Tarih</label><input class="form-input" id="f-tarih" type="date" value="${g&&g.tarih?g.tarih.substring(0,10):new Date().toISOString().substring(0,10)}"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Notlar</label><input class="form-input" id="f-notlar" value="${g&&g.notlar||''}" placeholder="Ekstra bilgi"></div>
+      <div class="form-actions">
+        <button class="btn btn-gold" onclick="saveGG('${id||''}')">💾 Kaydet</button>
+        <button class="btn btn-ghost" onclick="closeModal()">İptal</button>
+      </div>`;
+  }
+  else if (tip==='musteri-ekle' || tip==='musteri-duzenle') {
+    const m = tip==='musteri-duzenle' ? DB.musteriler.find(x=>x.id===id) : {};
+    inner = `
+      <div class="modal-title">${tip==='musteri-ekle'?'👤 Yeni Müşteri':'✏️ Müşteri Düzenle'}</div>
+      <div class="form-group"><label class="form-label">Ad Soyad *</label><input class="form-input" id="f-ad" value="${m&&m.ad||''}" placeholder="Ahmet Yılmaz"></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Telefon</label><input class="form-input" id="f-telefon" type="tel" value="${m&&m.telefon||''}" placeholder="05xx xxx xx xx"></div>
+        <div class="form-group"><label class="form-label">Konum</label><input class="form-input" id="f-konum" value="${m&&m.konum||''}" placeholder="Köy/İlçe"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Notlar</label><input class="form-input" id="f-notlar" value="${m&&m.notlar||''}" placeholder="Ekstra bilgi"></div>
+      <div class="form-actions">
+        <button class="btn btn-gold" onclick="saveMusteri('${id||''}')">💾 Kaydet</button>
+        <button class="btn btn-ghost" onclick="closeModal()">İptal</button>
+      </div>`;
+  }
+
+  return `
+  <div class="modal-overlay" onclick="if(event.target===this)closeModal()">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      ${inner}
+    </div>
+  </div>`;
+}
+
+function renderToast() {
+  if (!STATE.toast) return '';
+  return `<div class="toast ${STATE.toast.type}">${STATE.toast.msg}</div>`;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// EYLEMLER
+// ═══════════════════════════════════════════════════════════════
+function setTab(t) { STATE.tab=t; STATE.searchQ=''; STATE.filtre='hepsi'; STATE.subTab='liste'; STATE.expandedId=null; render(); }
+function toggleExpand(id) { STATE.expandedId = STATE.expandedId===id?null:id; render(); }
+function openModal(tip,id) { STATE.modal={tip,id}; render(); }
+function closeModal() { STATE.modal=null; render(); }
+function renderOnly() { render(); }
+
+function showToast(msg, type='ok') {
+  if(STATE.toastTimer) clearTimeout(STATE.toastTimer);
+  STATE.toast={msg,type};
+  render();
+  STATE.toastTimer = setTimeout(()=>{STATE.toast=null;render();},3000);
+}
+
+function val(id) { const el=document.getElementById(id); return el?el.value.trim():''; }
+
+async function syncData() {
+  document.querySelector('.sync-btn').textContent='⏳ Yükleniyor...';
+  await DB.load();
+  showToast('Veriler senkronize edildi ✓','ok');
+  render();
+}
+
+// TARLA
+async function saveTarla(editId) {
+  const ad = val('f-ad');
+  if(!ad) { showToast('Tarla adı zorunlu!','err'); return; }
+  const data = { ad, konum:val('f-konum'), alan:val('f-alan'), urun:val('f-urun'), ekilisTarihi:val('f-ekilis'), sulama:val('f-sulama'), toprak:val('f-toprak'), ilaclama:val('f-ilaclama'), notlar:val('f-notlar') };
+  if(editId) await DB.updateTarla(editId, data);
+  else await DB.addTarla(data);
+  closeModal(); showToast(editId?'Tarla güncellendi ✓':'Tarla eklendi ✓');
+}
+async function silTarla(id) {
+  if(!confirm('Bu tarla silinecek. Emin misin?')) return;
+  await DB.deleteTarla(id); STATE.expandedId=null; showToast('Tarla silindi'); render();
+}
+async function saveTarlaKayit(tarlaId) {
+  const aciklama = val('f-aciklama');
+  if(!aciklama) { showToast('Açıklama zorunlu!','err'); return; }
+  await DB.addTarlaKayit(tarlaId, { tip:val('f-tip'), aciklama, miktar:val('f-miktar'), birim:val('f-birim'), notlar:val('f-notlar') });
+  closeModal(); showToast('Kayıt eklendi ✓');
+}
+async function silTarlaKayit(tarlaId, kayitId) {
+  await DB.deleteTarlaKayit(tarlaId, kayitId); showToast('Kayıt silindi'); render();
+}
+
+// BALYA
+async function saveBalya(editId) {
+  const adet = val('f-adet');
+  if(!adet) { showToast('Adet zorunlu!','err'); return; }
+  const data = { musteriId:val('f-musteri'), tarla:val('f-tarla'), tip:val('f-tip'), urun:val('f-urun'), adet, birimFiyat:val('f-fiyat'), tarih:val('f-tarih')?new Date(val('f-tarih')).toISOString():new Date().toISOString(), notlar:val('f-notlar') };
+  if(editId) await DB.updateBalya(editId, data);
+  else await DB.addBalya(data);
+  closeModal(); showToast(editId?'Balya güncellendi ✓':'Balya eklendi ✓');
+}
+async function silBalya(id) {
+  if(!confirm('Bu balya kaydı silinecek?')) return;
+  await DB.deleteBalya(id); showToast('Silindi'); render();
+}
+function updateBalyaToplam() {
+  const a=Number(document.getElementById('f-adet')?.value||0);
+  const f=Number(document.getElementById('f-fiyat')?.value||0);
+  const div=document.getElementById('balya-toplam');
+  const span=document.getElementById('balya-toplam-val');
+  if(div&&span) { if(a&&f){ div.style.display='block'; span.textContent=DB.fmt(a*f)+' ₺'; } else div.style.display='none'; }
+}
+
+// GELİR/GİDER
+function selectGGTip(tip) {
+  document.getElementById('f-tip').value=tip;
+  document.getElementById('btn-gelir').className='btn '+(tip==='gelir'?'btn-green':'btn-ghost');
+  document.getElementById('btn-gider').className='btn '+(tip==='gider'?'btn-red':'btn-ghost');
+}
+async function saveGG(editId) {
+  const aciklama=val('f-aciklama'), tutar=val('f-tutar');
+  if(!aciklama||!tutar) { showToast('Açıklama ve tutar zorunlu!','err'); return; }
+  const data = { tip:val('f-tip')||'gelir', kategori:val('f-kategori'), aciklama, tutar:Number(tutar), tarih:val('f-tarih')?new Date(val('f-tarih')).toISOString():new Date().toISOString(), notlar:val('f-notlar') };
+  if(editId) await DB.updateGelirGider(editId,data);
+  else await DB.addGelirGider(data);
+  closeModal(); showToast(editId?'Güncellendi ✓':'Kayıt eklendi ✓');
+}
+async function silGG(id) {
+  if(!confirm('Bu kayıt silinecek?')) return;
+  await DB.deleteGelirGider(id); showToast('Silindi'); render();
+}
+
+// MÜŞTERİ
+async function saveMusteri(editId) {
+  const ad=val('f-ad');
+  if(!ad) { showToast('Ad zorunlu!','err'); return; }
+  const data={ad, telefon:val('f-telefon'), konum:val('f-konum'), notlar:val('f-notlar')};
+  if(editId) await DB.updateMusteri(editId,data);
+  else await DB.addMusteri(data);
+  closeModal(); showToast(editId?'Müşteri güncellendi ✓':'Müşteri eklendi ✓');
+}
+async function silMusteri(id) {
+  if(!confirm('Bu müşteri silinecek?')) return;
+  await DB.deleteMusteri(id); showToast('Silindi'); render();
+}
+
+// PDF
+function musteriPDF(musteriId) {
+  const {jsPDF} = window.jspdf||{};
+  if(!jsPDF) { showToast('PDF yükleniyor, bekleyin...','info'); return; }
+  const m = DB.musteriler.find(x=>x.id===musteriId);
+  if(!m) return;
+  const mb = DB.balyalar.filter(b=>b.musteriId===musteriId);
+  if(!mb.length) { showToast('Bu müşteriye ait balya kaydı yok','err'); return; }
+
+  const doc = new jsPDF();
+  const W = doc.internal.pageSize.getWidth();
+  let y = 0;
+
+  // Header gradient sim
+  doc.setFillColor(42,20,8); doc.rect(0,0,W,45,'F');
+  doc.setFillColor(212,160,23); doc.rect(0,0,W,3,'F');
+  doc.setTextColor(212,160,23); doc.setFontSize(22); doc.setFont('helvetica','bold');
+  doc.text('HARMAN TAKİP', W/2, 18, {align:'center'});
+  doc.setTextColor(245,222,179); doc.setFontSize(11); doc.setFont('helvetica','normal');
+  doc.text('Müşteri Balya Bilgi Formu', W/2, 28, {align:'center'});
+  doc.setFontSize(9); doc.setTextColor(140,112,80);
+  doc.text(`Oluşturma Tarihi: ${new Date().toLocaleDateString('tr-TR',{day:'2-digit',month:'long',year:'numeric'})}`, W/2, 38, {align:'center'});
+
+  y = 56;
+  doc.setFillColor(245,222,179); doc.rect(10,y-8,W-20,32,'F');
+  doc.setDrawColor(212,160,23); doc.setLineWidth(.5); doc.rect(10,y-8,W-20,32,'S');
+  doc.setTextColor(42,20,8); doc.setFontSize(13); doc.setFont('helvetica','bold');
+  doc.text('MÜŞTERİ BİLGİLERİ', 16, y);
+  y+=8;
+  doc.setFont('helvetica','normal'); doc.setFontSize(10);
+  doc.text(`Ad Soyad: ${m.ad}`, 16, y);
+  doc.text(`Telefon: ${m.telefon||'—'}`, W/2, y);
+  y+=7;
+  doc.text(`Konum: ${m.konum||'—'}`, 16, y);
+  doc.text(`Toplam Sipariş: ${mb.length} kalem`, W/2, y);
+
+  y += 20;
+  // Tablo başlık
+  doc.setFillColor(92,61,30); doc.rect(10,y-6,W-20,12,'F');
+  doc.setTextColor(245,222,179); doc.setFont('helvetica','bold'); doc.setFontSize(9);
+  const cols = [15,40,80,110,135,158,185];
+  ['#','Tarih','Ürün','Tarla','Tip','Adet','Tutar (₺)'].forEach((h,i)=>doc.text(h,cols[i],y+1));
+  y+=8;
+
+  let toplam=0;
+  mb.forEach((b,i)=>{
+    if(y>265){doc.addPage();y=20;}
+    if(i%2===0){doc.setFillColor(255,248,235);doc.rect(10,y-4,W-20,9,'F');}
+    doc.setTextColor(42,20,8); doc.setFont('helvetica','normal'); doc.setFontSize(9);
+    const tutar=Number(b.adet||0)*Number(b.birimFiyat||0);
+    toplam+=tutar;
+    [String(i+1), DB.fmtDate(b.tarih), b.urun||'—', b.tarla||'—', b.tip||'—', DB.fmt(b.adet), DB.fmt(tutar)+' ₺'].forEach((v,ci)=>doc.text(v,cols[ci],y+1));
+    y+=9;
+  });
+
+  y+=6;
+  doc.setFillColor(42,20,8); doc.rect(10,y,W-20,14,'F');
+  doc.setTextColor(212,160,23); doc.setFont('helvetica','bold'); doc.setFontSize(13);
+  doc.text(`GENEL TOPLAM: ${DB.fmt(toplam)} ₺`, W-14, y+9, {align:'right'});
+
+  y+=28;
+  doc.setTextColor(92,61,30); doc.setFontSize(9); doc.setFont('helvetica','normal');
+  doc.text('Müşteri İmzası', 20, y); doc.text('Kaşe/İmza', W-40, y);
+  y+=12;
+  doc.setDrawColor(140,112,80);
+  doc.line(15,y,70,y); doc.line(W-70,y,W-14,y);
+
+  // Footer
+  doc.setFillColor(42,20,8); doc.rect(0,285,W,12,'F');
+  doc.setTextColor(140,112,80); doc.setFontSize(8);
+  doc.text('Bu belge Harman Takip sistemi tarafından otomatik oluşturulmuştur.', W/2, 292, {align:'center'});
+
+  doc.save(`balya_${m.ad.replace(/\s/g,'_')}_${new Date().toLocaleDateString('tr-TR').replace(/\./g,'-')}.pdf`);
+  showToast('PDF oluşturuldu ✓','ok');
+}
+
+function attachEvents() {
+  // form input'ları için ek event'ler gerekirse buraya
+}
+
+// ═══════════════════════════════════════════════════════════════
+// BAŞLAT
+// ═══════════════════════════════════════════════════════════════
+async function init() {
+  await DB.load();
+  document.getElementById('loading-screen').remove();
+  render();
+}
+init();
+</script>
+</body>
+</html>
