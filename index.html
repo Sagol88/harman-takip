@@ -1014,46 +1014,61 @@ async function silMusteri(id) {
 
 // PDF
 function musteriPDF(musteriId) {
+  // Turkce -> Latin donusum (jsPDF Helvetica font icin)
+  function tr(str) {
+    if (str === null || str === undefined) return '-';
+    return String(str)
+      .replace(/\u00e7/g,'c').replace(/\u00c7/g,'C')
+      .replace(/\u011f/g,'g').replace(/\u011e/g,'G')
+      .replace(/\u0131/g,'i').replace(/\u0130/g,'I')
+      .replace(/\u00f6/g,'o').replace(/\u00d6/g,'O')
+      .replace(/\u015f/g,'s').replace(/\u015e/g,'S')
+      .replace(/\u00fc/g,'u').replace(/\u00dc/g,'U')
+      .replace(/\u00e2/g,'a').replace(/\u00ee/g,'i')
+      .replace(/\u00fb/g,'u').replace(/\u2014/g,'-')
+      .replace(/\u2013/g,'-');
+  }
+
   const {jsPDF} = window.jspdf||{};
-  if(!jsPDF) { showToast('PDF yükleniyor, bekleyin...','info'); return; }
+  if(!jsPDF) { showToast('PDF yukleniyor, bekleyin...','info'); return; }
   const m = DB.musteriler.find(x=>x.id===musteriId);
   if(!m) return;
   const mb = DB.balyalar.filter(b=>b.musteriId===musteriId);
-  if(!mb.length) { showToast('Bu müşteriye ait balya kaydı yok','err'); return; }
+  if(!mb.length) { showToast('Bu musteriye ait balya kaydi yok','err'); return; }
 
   const doc = new jsPDF();
   const W = doc.internal.pageSize.getWidth();
   let y = 0;
 
-  // Header gradient sim
+  // Header
   doc.setFillColor(42,20,8); doc.rect(0,0,W,45,'F');
   doc.setFillColor(212,160,23); doc.rect(0,0,W,3,'F');
   doc.setTextColor(212,160,23); doc.setFontSize(22); doc.setFont('helvetica','bold');
-  doc.text('HARMAN TAKİP', W/2, 18, {align:'center'});
+  doc.text('HARMAN TAKIP', W/2, 18, {align:'center'});
   doc.setTextColor(245,222,179); doc.setFontSize(11); doc.setFont('helvetica','normal');
-  doc.text('Müşteri Balya Bilgi Formu', W/2, 28, {align:'center'});
+  doc.text('Musteri Balya Bilgi Formu', W/2, 28, {align:'center'});
   doc.setFontSize(9); doc.setTextColor(140,112,80);
-  doc.text(`Oluşturma Tarihi: ${new Date().toLocaleDateString('tr-TR',{day:'2-digit',month:'long',year:'numeric'})}`, W/2, 38, {align:'center'});
+  doc.text('Olusturma Tarihi: ' + new Date().toLocaleDateString('tr-TR',{day:'2-digit',month:'long',year:'numeric'}).replace(/\u00e7/g,'c').replace(/\u0131/g,'i').replace(/\u015f/g,'s').replace(/\u00fc/g,'u').replace(/\u00f6/g,'o').replace(/\u011f/g,'g'), W/2, 38, {align:'center'});
 
   y = 56;
   doc.setFillColor(245,222,179); doc.rect(10,y-8,W-20,32,'F');
   doc.setDrawColor(212,160,23); doc.setLineWidth(.5); doc.rect(10,y-8,W-20,32,'S');
   doc.setTextColor(42,20,8); doc.setFontSize(13); doc.setFont('helvetica','bold');
-  doc.text('MÜŞTERİ BİLGİLERİ', 16, y);
+  doc.text('MUSTERI BILGILERI', 16, y);
   y+=8;
   doc.setFont('helvetica','normal'); doc.setFontSize(10);
-  doc.text(`Ad Soyad: ${m.ad}`, 16, y);
-  doc.text(`Telefon: ${m.telefon||'—'}`, W/2, y);
+  doc.text('Ad Soyad: ' + tr(m.ad), 16, y);
+  doc.text('Telefon: ' + tr(m.telefon||'-'), W/2, y);
   y+=7;
-  doc.text(`Konum: ${m.konum||'—'}`, 16, y);
-  doc.text(`Toplam Sipariş: ${mb.length} kalem`, W/2, y);
+  doc.text('Konum: ' + tr(m.konum||'-'), 16, y);
+  doc.text('Toplam Siparis: ' + mb.length + ' kalem', W/2, y);
 
   y += 20;
-  // Tablo başlık
+  // Tablo baslik
   doc.setFillColor(92,61,30); doc.rect(10,y-6,W-20,12,'F');
   doc.setTextColor(245,222,179); doc.setFont('helvetica','bold'); doc.setFontSize(9);
-  const cols = [15,40,80,110,135,158,185];
-  ['#','Tarih','Ürün','Tarla','Tip','Adet','Tutar (₺)'].forEach((h,i)=>doc.text(h,cols[i],y+1));
+  const cols = [15,35,75,108,133,158,178];
+  ['#','Tarih','Urun','Tarla','Tip','Adet','Tutar (TL)'].forEach((h,i)=>doc.text(h,cols[i],y+1));
   y+=8;
 
   let toplam=0;
@@ -1063,18 +1078,28 @@ function musteriPDF(musteriId) {
     doc.setTextColor(42,20,8); doc.setFont('helvetica','normal'); doc.setFontSize(9);
     const tutar=Number(b.adet||0)*Number(b.birimFiyat||0);
     toplam+=tutar;
-    [String(i+1), DB.fmtDate(b.tarih), b.urun||'—', b.tarla||'—', b.tip||'—', DB.fmt(b.adet), DB.fmt(tutar)+' ₺'].forEach((v,ci)=>doc.text(v,cols[ci],y+1));
+    const row = [
+      String(i+1),
+      DB.fmtDate(b.tarih),
+      tr(b.urun||'-'),
+      tr(b.tarla||'-'),
+      tr(b.tip||'-'),
+      DB.fmt(b.adet),
+      DB.fmt(tutar)+' TL'
+    ];
+    row.forEach((v,ci)=>doc.text(v,cols[ci],y+1));
     y+=9;
   });
 
   y+=6;
   doc.setFillColor(42,20,8); doc.rect(10,y,W-20,14,'F');
   doc.setTextColor(212,160,23); doc.setFont('helvetica','bold'); doc.setFontSize(13);
-  doc.text(`GENEL TOPLAM: ${DB.fmt(toplam)} ₺`, W-14, y+9, {align:'right'});
+  doc.text('GENEL TOPLAM: ' + DB.fmt(toplam) + ' TL', W-14, y+9, {align:'right'});
 
   y+=28;
   doc.setTextColor(92,61,30); doc.setFontSize(9); doc.setFont('helvetica','normal');
-  doc.text('Müşteri İmzası', 20, y); doc.text('Kaşe/İmza', W-40, y);
+  doc.text('Musteri Imzasi', 20, y);
+  doc.text('Kase/Imza', W-40, y);
   y+=12;
   doc.setDrawColor(140,112,80);
   doc.line(15,y,70,y); doc.line(W-70,y,W-14,y);
@@ -1082,10 +1107,10 @@ function musteriPDF(musteriId) {
   // Footer
   doc.setFillColor(42,20,8); doc.rect(0,285,W,12,'F');
   doc.setTextColor(140,112,80); doc.setFontSize(8);
-  doc.text('Bu belge Harman Takip sistemi tarafından otomatik oluşturulmuştur.', W/2, 292, {align:'center'});
+  doc.text('Bu belge Harman Takip sistemi tarafindan otomatik olusturulmustur.', W/2, 292, {align:'center'});
 
-  doc.save(`balya_${m.ad.replace(/\s/g,'_')}_${new Date().toLocaleDateString('tr-TR').replace(/\./g,'-')}.pdf`);
-  showToast('PDF oluşturuldu ✓','ok');
+  doc.save('balya_' + tr(m.ad).replace(/\s/g,'_') + '_' + new Date().toLocaleDateString('tr-TR').replace(/\./g,'-') + '.pdf');
+  showToast('PDF olusturuldu','ok');
 }
 
 function attachEvents() {
